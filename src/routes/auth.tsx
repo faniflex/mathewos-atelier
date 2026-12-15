@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useSession } from "@/hooks/use-session";
-import { lovable } from "@/integrations/lovable";
 import { supabase } from "@/integrations/supabase/client";
 import { ARTIST_NAME } from "@/lib/studio";
 
@@ -66,10 +65,11 @@ function AuthPage() {
       if (error) return toast.error(error.message);
       navigate({ to: target, replace: true });
     } else {
+      const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin;
       const { error } = await supabase.auth.signUp({
         ...parsed.data,
         options: {
-          emailRedirectTo: `${window.location.origin}${target}`,
+          emailRedirectTo: `${siteUrl}${target}`,
           data: { full_name: fullName.trim() },
         },
       });
@@ -80,12 +80,18 @@ function AuthPage() {
   }
 
   async function google() {
-    const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+    setBusy(true);
+    const siteUrl = import.meta.env.VITE_SITE_URL || window.location.origin;
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${siteUrl}${target}`,
+      },
     });
-    if (result.error) return toast.error("Google sign-in failed. Please try again.");
-    if (result.redirected) return;
-    navigate({ to: target, replace: true });
+    if (error) {
+      setBusy(false);
+      toast.error(error.message || "Google sign-in failed. Please try again.");
+    }
   }
 
   return (
@@ -161,7 +167,7 @@ function AuthPage() {
             <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
           </div>
 
-          <Button variant="gallery" size="wide" className="w-full" onClick={google}>
+          <Button variant="gallery" size="wide" className="w-full" onClick={google} disabled={busy}>
             Continue with Google
           </Button>
 

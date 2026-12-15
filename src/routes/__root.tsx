@@ -7,10 +7,9 @@ import {
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "@/components/ui/sonner";
 import { THEME_SCRIPT } from "@/components/site/theme-toggle";
 
@@ -39,9 +38,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -93,11 +89,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "Mathewos Atelier — Paintings, Commissions & Studio Notes" },
       { name: "twitter:description", content: "Original oil and mixed-media paintings by Mathewos Atelier. Browse the gallery, commission a piece, and follow the studio journal." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5b0ea563-fa71-4606-8196-66afc932127a/id-preview-f2dd2b16--d3419222-0bd0-4ab6-a957-ba489a24cb96.lovable.app-1785254916369.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/5b0ea563-fa71-4606-8196-66afc932127a/id-preview-f2dd2b16--d3419222-0bd0-4ab6-a957-ba489a24cb96.lovable.app-1785254916369.png" },
+      // TODO: Replace with your production domain's absolute OpenGraph image URL (e.g. https://yourdomain.com/art/art-1.jpg)
+      { property: "og:image", content: "/art/art-1.jpg" },
+      { name: "twitter:image", content: "/art/art-1.jpg" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },

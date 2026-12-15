@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+// Uses VITE_SITE_URL / SITE_URL when configured, or falls back to request origin.
+const CONFIGURED_BASE_URL = process.env.VITE_SITE_URL || process.env.SITE_URL || "";
 
 interface SitemapEntry {
   path: string;
@@ -13,10 +13,24 @@ interface SitemapEntry {
 export const Route = createFileRoute("/sitemap.xml")({
   server: {
     handlers: {
-      GET: async () => {
+      GET: async ({ request }) => {
+        const origin = CONFIGURED_BASE_URL || new URL(request.url).origin;
         const { createClient } = await import("@supabase/supabase-js");
-        const key = process.env.SUPABASE_PUBLISHABLE_KEY!;
-        const supabasePublic = createClient(process.env.SUPABASE_URL!, key, {
+        const url =
+          process.env.SUPABASE_URL ||
+          process.env.VITE_SUPABASE_URL ||
+          import.meta.env.VITE_SUPABASE_URL;
+        const key =
+          process.env.SUPABASE_PUBLISHABLE_KEY ||
+          process.env.SUPABASE_ANON_KEY ||
+          process.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+          process.env.VITE_SUPABASE_ANON_KEY ||
+          import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ||
+          import.meta.env.VITE_SUPABASE_ANON_KEY;
+        if (!url || !key) {
+          throw new Error("Missing Supabase environment variables for sitemap generation.");
+        }
+        const supabasePublic = createClient(url, key, {
           auth: { persistSession: false, autoRefreshToken: false },
           global: {
             fetch: (input, init) => {
@@ -55,7 +69,7 @@ export const Route = createFileRoute("/sitemap.xml")({
         const urls = entries.map((e) =>
           [
             `  <url>`,
-            `    <loc>${BASE_URL}${e.path}</loc>`,
+            `    <loc>${origin}${e.path}</loc>`,
             e.changefreq ? `    <changefreq>${e.changefreq}</changefreq>` : null,
             e.priority ? `    <priority>${e.priority}</priority>` : null,
             `  </url>`,
