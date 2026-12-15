@@ -84,10 +84,10 @@ function AdminPage() {
 
   async function claim() {
     setClaiming(true);
-    const { error } = await supabase.rpc("claim_first_admin");
+    const { data, error } = await supabase.rpc("claim_first_admin");
     setClaiming(false);
-    if (error) {
-      toast.error("The studio desk already has an owner.");
+    if (error || !data) {
+      toast.error(error?.message || "The studio desk already has an owner.");
       return;
     }
     toast.success("You now own the studio desk.");
